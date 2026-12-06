@@ -114,6 +114,11 @@ obsfiles=zsort.txt
 if test -f zloctac.txt ; then
   obsfiles="$obsfiles zloctac.txt"
 fi
+ymd=$(ruby -rtime -e 'puts(Time.parse(ARGV.first).utc.strftime("%Y%m%d"))' $basetime)
+odbobs=/nwp/p1/odaiba/obs${ymd}.txt
+if test -f ${odbobs} ; then
+  obsfiles="$obsfiles $odbobs"
+fi
 if test -f gsm${gpvtime}.txt ; then
   obsfiles="$obsfiles gsm${gpvtime}.txt"
 fi
