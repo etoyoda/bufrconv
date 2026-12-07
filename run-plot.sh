@@ -124,6 +124,8 @@ if test -f gsm${gpvtime}.txt ; then
 fi
 ruby $nwp/bin/distillobs.rb $obsfiles >| zmerge.txt
 ln zmerge.txt sfc${bt}.txt
+ruby $nwp/bin/distillobs.rb NOGRID $obsfiles >| zmerge-full.txt
+
 sfcopt="$gpvattr"
 if test -f v${gpvbase}_${fft}_z10_WINDS.png ; then
   sfcopt="${sfcopt} -GPV1:v${gpvbase}_${fft}_z10_WINDS.png"
@@ -151,6 +153,10 @@ if test -f v${gpvbase}_${fft}_p700_RH.png ; then
   sfcopt="${sfcopt} -GPV7:v${gpvbase}_${fft}_p700_RH.png"
 fi
 ruby $nwp/bin/sort2sfcmap.rb $imgopt $sfcopt -WD:$wdbase $basetime sfcplot${bt}.html zmerge.txt
+ruby $nwp/bin/sort2sfcmap.rb $imgopt $sfcopt -WD:$wdbase \
+  -zoom:8 -LATMIN:20 -LATMAX:50 -LONMIN:120 -LONMAX:150 \
+  $basetime sfcplot${bt}jp.html zmerge-full.txt
+
 levels=''
 case $hh in
 00|12)

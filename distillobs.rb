@@ -1,12 +1,17 @@
 #!/usr/bin/ruby
 require 'json'
+nogrid = ARGV.delete('NOGRID')
 db = Hash.new
 for line in ARGF
   shdr, sbody = line.split(/ /, 2)
   next unless sbody
   body = JSON.parse(sbody)
   hdr = shdr.split(/\//, 3)
-  id = [hdr[0], hdr[1], body['La'].to_i, body['Lo'].to_i].join('/')
+  if nogrid then
+    id = [hdr[0], hdr[1], hdr[2]].join('/')
+  else
+    id = [hdr[0], hdr[1], body['La'].to_i, body['Lo'].to_i].join('/')
+  end
   body['La'] = (body['La'] * 100).floor * 0.01
   body['Lo'] = (body['Lo'] * 100).floor * 0.01
   next if /^32165$/ === hdr[2]
