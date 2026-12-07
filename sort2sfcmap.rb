@@ -1,6 +1,7 @@
 #!/usr/bin/ruby
 
 require 'time'
+require 'json'
 
 class App
 
@@ -32,6 +33,7 @@ class App
       'https://raw.githubusercontent.com/etoyoda/wxsymbols/master/img/')
     wxbase = (@flags['WX'] || @flags['WD'] ||
       'https://toyoda-eizi.net/wxsymbols/')
+    zoom = (@flags['zoom'] || '5').to_i
     bt = @maptime.strftime('%Y%m%d%H%M%S')
     gpvattr=(@flags['GPVATTR'] || 'JMA')
     <<HTML
@@ -152,7 +154,7 @@ function init() {
   var lgplot = L.layerGroup([], {attribution: '<a href="https://github.com/OGCMetOceanDWG/WorldWeatherSymbols/">OGC</a>'});
   var mymap = L.map('mapid', {
     center: [35.0, 135.0],
-    zoom: 5,
+    zoom: #{zoom},
     layers: [tile1, lgplot]
   });
   var cl = {"plot": lgplot};
@@ -236,8 +238,18 @@ HTML
 
   def outjson io
     io.puts '['
-    first = true
+    latmin = (@flags['LATMIN'] || -90).to_f
+    latmax = (@flags['LATMAX'] || +90).to_f
+    lonmin = (@flags['LONMIN'] || -180).to_f
+    lonmax = (@flags['LONMAX'] || +180).to_f
     @merge.each {|k, v|
+      body=JSON.parse(v)
+      next if body['La'].nil?
+      next if body['Lo'].nil?
+      next if body['La'] < latmin
+      next if body['La'] > latmax
+      next if body['Lo'] < lonmin
+      next if body['Lo'] > lonmax
       io.puts(v + ',')
     }
     io.puts '{"@":"dummy"}]'
