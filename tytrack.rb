@@ -39,7 +39,29 @@ class BufrCheck
     nil
   end
 
+  def getelem tree, desc
+    x = tree.assoc(desc)
+    x && x[1]
+  end
+
   def subset tree
+    return unless @hdr[:cat]==7 # and @hdr[:subcat]==0
+    warn "unknown descs #{@hdr.descs}" unless @hdr.descs=='316083'
+    tcid=getelem(tree,'001130').strip
+    model=getelem(tree,'001030').strip
+    memb=case getelem(tree,'001092')
+      when 0, 1 then 'CTRL'
+      when 2 then '%03um' % getelem(tree,'001091').to_i
+      when 3 then '%03up' % getelem(tree,'001091').to_i
+      when 4 then '%03u' % getelem(tree,'001091').to_i
+      else 'UNKN'
+      end
+    y=getelem(tree,'004001')
+    m=getelem(tree,'004002')
+    d=getelem(tree,'004003')
+    h=getelem(tree,'004004')
+    n=getelem(tree,'004005')
+    btime=Time.gm(y,m,d,h,n)
     fc6=find_forecast(tree,6)
     fc12=find_forecast(tree,12)
     [fc6, fc12].compact.each do |fc|
@@ -48,13 +70,17 @@ class BufrCheck
       lon =fc.assoc('006002')[1]
       pres=fc.assoc('010051')[1]
       vmax=fc.assoc('011012')[1]
-      printf("%3dh lat=%5.1f lon=%6.1f p=%5.1fhPa vmax=%4.1fm/s\n",
-        ft, lat, lon, pres*0.01, vmax)
+      printf("%03u.%03u %-4s %-4s ", @hdr[:ctr], @hdr[:subctr], model, memb)
+      printf("%-4s r%s f%03d v%s la%5.1f lo%6.1f p%5.1f w%4.1f\n",
+        tcid, 
+        btime.strftime('%Y%m%dT%H'),
+        ft,
+        (btime+ft*3600).strftime('%Y%m%dT%H'),
+        lat, lon, pres*0.01, vmax)
     end
   end
 
   attr_accessor :topic
-
 
 end
 
