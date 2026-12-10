@@ -888,6 +888,7 @@
 001126  WIGOS ISSUER OF IDENTIFIER                  NUMERIC      0          0    16
 001127  WIGOS ISSUE NUMBER                          NUMERIC      0          0    16
 001128  WIGOS LOCAL IDENTIFIRE (CHARACTER)          CCITT IA5    0          0   128
+001130  STORM IDENTIFIER (LONG)                     CCITT IA5    0          0    32
 001144  SNAPSHOT IDENTIFIER                         NUMERIC      0          0    31
 001150  COORDINATE REFERENCE SYSTEM                 CODE TABLE   0          0    16
 001151  FIXED MEAN SEA LEVEL REFERENCE DATUM        CODE TABLE   0          0    12
@@ -1256,6 +1257,7 @@
 008052  COND. FOR WHICH NUMBER DAYS OCCUR. FOLLOWS  CODE TABLE   0          0     5
 008053  DAY OF OCCURRENCE QUALIFIER                 CODE TABLE   0          0     2
 008054  QUALIFIER FOR WIND SPEED OR WIND GUSTS      CODE TABLE   0          0     3
+008055  METHOD TO CALC AVG WIND AFTER REMOVING VORT CODE TABLE   0          0     4
 008060  SAMPLE SCANNING MODE SIGNIFICANCE           CODE TABLE   0          0     4
 008065  SUN-GLINT INDICATOR                         CODE TABLE   0          0     2
 008066  SEMI-TRANSPARENCY INDICATOR                 CODE TABLE   0          0     2
@@ -1349,6 +1351,8 @@
 011021  RELATIVE VORTICITY                          1/S          9     -65536    17
 011022  DIVERGENCE                                  1/S          9     -65536    17
 011023  VELOCITY POTENTIAL                          M**2/S      -2     -65536    17
+011024  AVG. U-COMPONENT AFTER THE VORTEX REMOVAL   M/S          1      -4096    13
+011025  AVG. V-COMPONENT AFTER THE VORTEX REMOVAL   M/S          1      -4096    13
 011030  EXTENDED DEGREE OF TURBULENCE               CODE TABLE   0          0     6
 011031  DEGREE OF TURBULENCE                        CODE TABLE   0          0     4
 011032  HEIGHT OF BASE OF TURBULENCE                M           -1        -40    16
