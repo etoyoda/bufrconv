@@ -31,7 +31,7 @@ fi
 test -d /nwp/bin
 for prog in \
 	run-plot.sh bufrsort distillobs.rb sort2sfcmap.rb sort2uprmap.rb bufr2pick \
-	bufrscan.rb bufrdump.rb
+	bufrscan.rb bufrdump.rb tytrack.rb
 do
 	sudo -u $INSTALL_USER install -C -m 0755 $prog /nwp/bin
 done
