@@ -108,6 +108,10 @@ if test -f $nwp/bin/run-detac.sh
 then
   bash $nwp/bin/run-detac.sh || :
 fi
+if test -x $nwp/bin/tytrack.rb
+then
+  ruby $nwp/bin/tytrack.rb --ofnam=tytrack.json > tytrack.log
+fi
 
 ruby $nwp/bin/bufrsort LM:6,FN:zsort.txt z.curr.tar:AHL="$ahl" > bufrsort.log 2>&1
 obsfiles=zsort.txt
@@ -151,6 +155,9 @@ if test -f v${gpvbase}_${fft}_z10_WD.png ; then
 fi
 if test -f v${gpvbase}_${fft}_p700_RH.png ; then
   sfcopt="${sfcopt} -GPV7:v${gpvbase}_${fft}_p700_RH.png"
+fi
+if test -f tytrack.json ; then
+  sfcopt="${sfcopt} -TYTRACK:tytrack.json"
 fi
 ruby $nwp/bin/sort2sfcmap.rb $imgopt $sfcopt -WD:$wdbase $basetime sfcplot${bt}.html zmerge.txt
 ruby $nwp/bin/sort2sfcmap.rb $imgopt $sfcopt -WD:$wdbase \

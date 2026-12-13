@@ -22,6 +22,7 @@ class App
     @files = argv
     @maptime = Time.parse(maptime).utc
     @level = 'sfc'
+    @tytrack = @flags['TYTRACK']
     @merge = {}
   rescue => e
     $stderr.puts "#{e.class}: #{e.message}"
@@ -54,12 +55,23 @@ class App
 .cl { width: 14; height: 14; position: absolute; top: 38px;    left: 30px; }
 .cm { width: 14; height: 14; position: absolute; bottom: 36px; left: 30px; }
 .ch { width: 14; height: 14; position: absolute; bottom: 48px; left: 30px; }
+.tc { white-space: nowrap; font-size: 14px; font-weight: bold; color: #c00000;
+  text-shadow: 1px 1px 2px white, -1px -1px 2px white; }
 </style>
 <script src="https://unpkg.com/leaflet@1.6.0/dist/leaflet.js"
    integrity="sha512-gZwIG9x3wUXg2hdXF6+rVkLF/0Vi9U8D2Ntg4Ga5I5BZpVkVxlJWbSQtXPSiUTtC0TjtGOmxa1AJPuV0CPthew=="
    crossorigin=""></script>
 <script id="jsmain" type="text/javascript">
+function plotTC(lgplot, tc) {
+  const name = String(tc.name || '');
+  const pres = Math.round(tc.pres);
+  const ht = '<span class="tc">T' + String(tc.id || '') + ' ' + pres + ' ' + name + '</span>';
+  const ic = L.divIcon({
+    html: ht, className: '', iconSize: [0, 0], iconAnchor: [0, 0] });
+  L.marker([tc.La, tc.Lo], { icon: ic, title: name }).addTo(lgplot);
+}
 function plot(lgplot, obs) {
+  if (obs.type=='tc') { plotTC(lgplot, obs); return; }
   const wxbase = '#{wxbase}';
     if (obs.La && obs.Lo) { 
       var dd = 'nil';
@@ -236,6 +248,25 @@ HTML
 HTML
   end
 
+  def read_tytrack
+    return [] unless @tytrack
+    data = JSON.parse(File.read(@tytrack))
+    vtime = @maptime.strftime('%Y-%m-%dT%H:%M:%SZ')
+    data.values.filter_map do |tc|
+      next unless tc['vtime'] == vtime
+      next unless tc['lat'] && tc['lon']
+      {
+        '@'=>tc['id'],
+        'type'=>'tc',
+        'La'=>tc['lat'],
+        'Lo'=>tc['lon'],
+        'pres'=>tc['pres'],
+        'name'=>tc['name'],
+        'model'=>tc['model']
+      }
+    end
+  end
+
   def outjson io
     io.puts '['
     latmin = (@flags['LATMIN'] || -90).to_f
@@ -252,6 +283,11 @@ HTML
       next if body['Lo'] > lonmax
       io.puts(v + ',')
     }
+    read_tytrack.each do |tc|
+      next if tc['La'] < latmin || tc['La'] > latmax
+      next if tc['Lo'] < lonmin || tc['Lo'] > lonmax
+      io.puts(tc.to_json + ', ')
+    end
     io.puts '{"@":"dummy"}]'
   end
 
