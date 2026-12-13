@@ -49,6 +49,7 @@ class BufrCheck
     return unless @hdr[:cat]==7 # and @hdr[:subcat]==0
     warn "unknown descs #{@hdr.descs}" unless @hdr.descs=='316083'
     tcid=getelem(tree,'001130').strip
+    tcname=getelem(tree,'001027').strip
     model=getelem(tree,'001030').strip
     memb=case getelem(tree,'001092')
       when 0, 1 then 'CTRL'
@@ -82,8 +83,8 @@ class BufrCheck
       vdateTime=vtime.strftime('%Y-%m-%dT%H:%M:%SZ')
       key=[vdateTime, tcid].join('/')
       if memb=='CTRL' and (model=='GSM' or not @odb.include?(key)) then
-        rec={'vtime'=>vdateTime,'model'=>model,'lat'=>lat,'lon'=>lon,
-          'pres'=>pres*0.01, 'vmax'=>vmax}
+        rec={'vtime'=>vdateTime,'model'=>model,'id'=>tcid,'lat'=>lat,'lon'=>lon,
+          'pres'=>pres*0.01,'vmax'=>vmax,'name'=>tcname}
         @odb[key]=rec
       end
     end
