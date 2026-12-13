@@ -78,7 +78,9 @@ class BUFRMsg
     esofs2 = @dsofs + @dslen
     @msglen_fix = nil
     if esofs2 > esofs then
-      raise EBADF, "End of DS beyond msg end #{esofs2-esofs}"
+      raise EBADF, "End of DS beyond msg end #{esofs2-esofs}:" \
+      " ofs=#@ofs msglen=#@msglen ed=#@ed idslen=#@idslen opslen=#@opslen" \
+      " ddslen=#@ddslen dslen=#@dslen"
     elsif esofs2 < (esofs-10) then
       ofs7=@buf.index('7777',esofs2-16)
       ofsb=@buf.index('BUFR',@ofs+8)
@@ -121,12 +123,12 @@ class BUFRMsg
 
   def getbits ptr, width
     ifirst = ptr / 8
-    raise ENOSPC, "getbits #{ifirst} out of msg size #{@buf.bytesize}" if ifirst > @buf.bytesize
+    raise ENOSPC, "getbits ifirst=#{ifirst} width=#{width} ptr=#{ptr} msgsize=#{@buf.bytesize}" if ifirst > @buf.bytesize
     ilast = (ptr + width) / 8
     iwidth = ilast - ifirst + 1
     ishift = 8 - ((ptr + width) % 8)
     imask = ((1 << width) - 1) << ishift
-    ival = @buf[ifirst,iwidth].unpack('C*').inject{|r,i|(r<<8)|i}
+    ival = @buf[ifirst,iwidth].unpack('C*').inject(0){|r,i|(r<<8)|i}
     [iwidth, ishift, imask, ival]
   end
 
