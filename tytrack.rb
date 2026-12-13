@@ -1,5 +1,6 @@
 #!/usr/bin/ruby
 
+require 'json'
 require 'tarreader'
 require '/nwp/bin/bufrdump'
 
@@ -71,12 +72,20 @@ class BufrCheck
       pres=fc.assoc('010051')[1]
       vmax=fc.assoc('011012')[1]
       printf("%03u.%03u %-4s %-4s ", @hdr[:ctr], @hdr[:subctr], model, memb)
+      vtime=btime+ft*3600
       printf("%-4s r%s f%03d v%s la%5.1f lo%6.1f p%5.1f w%4.1f\n",
         tcid, 
         btime.strftime('%Y%m%dT%H'),
         ft,
-        (btime+ft*3600).strftime('%Y%m%dT%H'),
+        vtime.strftime('%Y%m%dT%H'),
         lat, lon, pres*0.01, vmax)
+      vdateTime=vtime.strftime('%Y-%m-%dT%H:%M:%SZ')
+      key=[vdateTime, tcid].join('/')
+      if memb=='CTRL' and (model=='GSM' or not @odb.include?(key)) then
+        rec={'vtime'=>vdateTime,'model'=>model,'lat'=>lat,'lon'=>lon,
+          'pres'=>pres*0.01, 'vmax'=>vmax}
+        @odb[key]=rec
+      end
     end
   end
 
@@ -91,17 +100,19 @@ class App
   def initialize argv
     @bufrdbdir='/nwp/share/bufrconv'
     @tpsel='trajectory'
+    @ofnam='/dev/stderr'
     @files=[]
     for arg in argv
       case arg
       when /^--topic=/ then @tpsel=$'
+      when /^--ofnam=/ then @ofnam=$'
       else @files.push arg
       end
     end
     @files.push(DEFPATH) if @files.empty?
     @tpreg=Regexp.new(@tpsel)
     @bufrdb=BufrDB.new(@bufrdbdir)
-    @odb=nil
+    @odb=Hash.new
     @errs=Hash.new(0)
     @dumper=BufrCheck.new(@odb,@errs,File.basename(@files.first.to_s))
   end
@@ -144,7 +155,7 @@ class App
           compile_phase2(topic,msg.b)
         rescue StandardError => e
           @errs["E #{e.class} - #{topic}"]+=1
-          warn "#{ent.name}: #{e.class} #{e.message}"
+          warn "#{ent.name}: #{e.class} #{e.message} (#{e.backtrace.first})"
         end
       }
     }
@@ -166,6 +177,11 @@ class App
 
   def run
     compile
+    if @ofnam then
+      File.open(@ofnam, 'w:UTF-8') {|fp|
+        fp.write @odb.to_json
+      }
+    end
   end
 
 end
