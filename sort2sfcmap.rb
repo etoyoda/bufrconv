@@ -65,7 +65,7 @@ class App
 function plotTC(lgplot, tc) {
   const name = String(tc.name || '');
   const pres = Math.round(tc.pres);
-  const ht = '<span class="tc">T' + String(tc.id || '') + ' ' + pres + ' ' + name + '</span>';
+  const ht = '<span class="tc">T' + String(tc['@'] || '') + ' ' + pres + ' ' + name + '</span>';
   const ic = L.divIcon({
     html: ht, className: '', iconSize: [0, 0], iconAnchor: [0, 0] });
   L.marker([tc.La, tc.Lo], { icon: ic, title: name }).addTo(lgplot);
