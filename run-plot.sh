@@ -131,37 +131,47 @@ ln zmerge.txt sfc${bt}.txt
 ruby $nwp/bin/distillobs.rb NOGRID $obsfiles >| zmerge-full.txt
 
 sfcopt="$gpvattr"
+jpsopt="$gpvattr"
 if test -f v${gpvbase}_${fft}_z10_WINDS.png ; then
   sfcopt="${sfcopt} -GPV1:v${gpvbase}_${fft}_z10_WINDS.png"
 fi
 if test -f v${gpvbase}_${fft}_p925_papT.png ; then
   sfcopt="${sfcopt} -GPV2:v${gpvbase}_${fft}_p925_papT.png"
+  jpsopt="${jpsopt} -GPV2:v${gpvbase}_${fft}_p925_papT.png"
 elif test -f v${gpvbase}_${fft}_p850_papT.png ; then
   sfcopt="${sfcopt} -GPV2:v${gpvbase}_${fft}_p850_papT.png"
+  jpsopt="${jpsopt} -GPV2:v${gpvbase}_${fft}_p850_papT.png"
 elif test -f v${gpvbase}_${fft}_p700_RH.png ; then
   sfcopt="${sfcopt} -GPV2:v${gpvbase}_${fft}_p700_RH.png"
+  jpsopt="${jpsopt} -GPV2:v${gpvbase}_${fft}_p700_RH.png"
 fi
 if test -f v${gpvbase}_${fft}_z10_Pres.png ; then
   sfcopt="${sfcopt} -GPV3:v${gpvbase}_${fft}_z10_Pres.png"
+  jpsopt="${jpsopt} -GPV4:v${gpvbase}_${fft}_z10_Pres.png"
 fi
 if test -f v${gpvbase}_${fft}_msl_Pmsl.png ; then
   sfcopt="${sfcopt} -GPV4:v${gpvbase}_${fft}_msl_Pmsl.png"
 fi
 if test -f v${gpvbase}_${fft}_sfc_RAIN.png ; then
   sfcopt="${sfcopt} -GPV5:v${gpvbase}_${fft}_sfc_RAIN.png"
+  jpsopt="${jpsopt} -GPV5:v${gpvbase}_${fft}_sfc_RAIN.png"
 fi
 if test -f v${gpvbase}_${fft}_z10_WD.png ; then
   sfcopt="${sfcopt} -GPV6:v${gpvbase}_${fft}_z10_WD.png"
+  jpsopt="${jpsopt} -GPV1:v${gpvbase}_${fft}_z10_WD.png"
 fi
 if test -f v${gpvbase}_${fft}_p700_RH.png ; then
   sfcopt="${sfcopt} -GPV7:v${gpvbase}_${fft}_p700_RH.png"
+  jpsopt="${jpsopt} -GPV7:v${gpvbase}_${fft}_p700_RH.png"
 fi
 if test -f tytrack.json ; then
   sfcopt="${sfcopt} -TYTRACK:tytrack.json"
+  jpsopt="${jpsopt} -TYTRACK:tytrack.json"
 fi
 ruby $nwp/bin/sort2sfcmap.rb $imgopt $sfcopt -WD:$wdbase $basetime sfcplot${bt}.html zmerge.txt
-ruby $nwp/bin/sort2sfcmap.rb $imgopt $sfcopt -WD:$wdbase \
-  -zoom:8 -LATMIN:20 -LATMAX:50 -LONMIN:120 -LONMAX:150 \
+ruby $nwp/bin/sort2sfcmap.rb $imgopt $jpsopt -WD:$wdbase \
+  -zoom:8 -LATMIN:20 -LATMAX:50 -LONMIN:115 -LONMAX:150 \
+  -clat:35.8 -clon:139.0 \
   $basetime sfcplot${bt}jp.html zmerge-full.txt
 
 levels=''

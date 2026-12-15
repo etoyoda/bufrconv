@@ -35,6 +35,8 @@ class App
     wxbase = (@flags['WX'] || @flags['WD'] ||
       'https://toyoda-eizi.net/wxsymbols/')
     zoom = (@flags['zoom'] || '5').to_i
+    clat = (@flags['clat'] || '35.0').to_f
+    clon = (@flags['clon'] || '135.0').to_f
     bt = @maptime.strftime('%Y%m%d%H%M%S')
     gpvattr=(@flags['GPVATTR'] || 'JMA')
     <<HTML
@@ -165,7 +167,7 @@ function init() {
     maximumFractionDigits: 1 });
   var lgplot = L.layerGroup([], {attribution: '<a href="https://github.com/OGCMetOceanDWG/WorldWeatherSymbols/">OGC</a>'});
   var mymap = L.map('mapid', {
-    center: [35.0, 135.0],
+    center: [#{clat}, #{clon}],
     zoom: #{zoom},
     layers: [tile1, lgplot]
   });
