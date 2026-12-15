@@ -171,7 +171,7 @@ fi
 ruby $nwp/bin/sort2sfcmap.rb $imgopt $sfcopt -WD:$wdbase $basetime sfcplot${bt}.html zmerge.txt
 ruby $nwp/bin/sort2sfcmap.rb $imgopt $jpsopt -WD:$wdbase \
   -zoom:8 -LATMIN:20 -LATMAX:50 -LONMIN:115 -LONMAX:150 \
-  -clat:35.8 -clon:139.0 \
+  -clat:35.8 -clon:138.5 \
   $basetime sfcplot${bt}jp.html zmerge-full.txt
 
 levels=''
