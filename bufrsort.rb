@@ -128,7 +128,9 @@ class BufrSort
     end
     r['ix'] = shdb['002001']
     r['d'] = shdb['011001']
+    r['d'] = nil if r['d'] > 360
     r['f'] = shdb['011002']
+    r['f'] = nil if r['d'].nil? and r['f'] > 100
     r['T'] = shdb['012101']
     r['Td'] = shdb['012103']
     r['P0'] = shdb['010004']
